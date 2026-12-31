@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="MapLens LX — 本地优先的 Keil C51 / LX51 map 文件可视化分析工具">
+  <title>MapLens LX · 8051 链接地图分析台</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f766e'/%3E%3Cpath d='M8 10h4v12H8zm6 0h4l3 5 3-5h4l-5 8v4h-4v-4z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <svg class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-overview" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+    <symbol id="i-map" viewBox="0 0 24 24"><path d="M4 5.5h16M4 12h10M4 18.5h13"/><circle cx="17" cy="12" r="2"/><circle cx="14" cy="18.5" r="2"/><path d="M6 3v3M9 3v3M12 3v3M15 3v3M18 3v3M6 18v3M9 18v3M12 18v3M15 18v3"/></symbol>
+    <symbol id="i-modules" viewBox="0 0 24 24"><path d="m12 3 8 4.5-8 4.5-8-4.5L12 3Z"/><path d="m4 12 8 4.5 8-4.5M4 16.5 12 21l8-4.5"/></symbol>
+    <symbol id="i-symbols" viewBox="0 0 24 24"><path d="M8 4H6a2 2 0 0 0-2 2v4l-2 2 2 2v4a2 2 0 0 0 2 2h2M16 4h2a2 2 0 0 1 2 2v4l2 2-2 2v4a2 2 0 0 1-2 2h-2M14 8l-4 8"/></symbol>
+    <symbol id="i-graph" viewBox="0 0 24 24"><circle cx="5" cy="6" r="2.5"/><circle cx="19" cy="5" r="2.5"/><circle cx="12" cy="13" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="m7.3 6.3 2.4 4.5M16.7 6.2l-2.5 4.6M10.2 14.6l-3.1 3M13.8 14.6l3.1 3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M5 15v3a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-3"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v12m0 0 4.5-4.5M12 16l-4.5-4.5M5 17v2a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4.5 6v5.3c0 4.5 3.1 8.1 7.5 9.7 4.4-1.6 7.5-5.2 7.5-9.7V6L12 3Z"/><path d="m8.5 12 2.3 2.3 4.7-5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.2 4.2L19 7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m7 9.5 5 5 5-5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m0 0-5-5m5 5-5 5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/><rect x="8" y="8" width="8" height="8" rx="1"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M14 3v4h4M8.5 12h6M8.5 16h4"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".7"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></symbol>
+    <symbol id="i-flag" viewBox="0 0 24 24"><path d="M6 21V4m0 1c4-3 7 3 12 0v9c-5 3-8-3-12 0"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m8.5 6-5 6 5 6M15.5 6l5 6-5 6M13.5 4l-3 16"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  </svg>
+
+  <div id="app">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" data-nav="overview" aria-label="MapLens LX 首页">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i><b>M</b></span>
+        <span class="brand-copy"><strong>MapLens</strong><small>LX / 8051 MAP STUDIO</small></span>
+      </a>
+
+      <div class="build-card" id="build-card">
+        <span class="build-card-label"><svg><use href="#i-file"/></svg>当前构建</span>
+        <strong id="build-filename">等待载入</strong>
+        <span id="build-meta">选择本地 .map 文件</span>
+      </div>
+
+      <nav class="primary-nav" aria-label="分析视图">
+        <span class="nav-caption">分析视图</span>
+        <button class="nav-item is-active" data-view="overview"><svg><use href="#i-overview"/></svg><span>内存总览</span></button>
+        <button class="nav-item" data-view="memory"><svg><use href="#i-map"/></svg><span>地址地图</span><em id="nav-segments"></em></button>
+        <button class="nav-item" data-view="modules"><svg><use href="#i-modules"/></svg><span>模块贡献</span></button>
+        <button class="nav-item" data-view="symbols"><svg><use href="#i-symbols"/></svg><span>符号索引</span></button>
+        <button class="nav-item" data-view="overlay"><svg><use href="#i-graph"/></svg><span>调用与覆盖</span></button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="privacy-badge"><svg><use href="#i-shield"/></svg><div><strong>本地解析 · 不上传</strong><span>文件只在当前浏览器中处理</span></div></div>
+        <div class="sidebar-version">MapLens LX <span>v1.0</span></div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="topbar-context">
+          <span class="status-dot"></span>
+          <span id="topbar-title">等待载入固件映射</span>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-ghost" id="btn-open"><svg><use href="#i-upload"/></svg><span>载入 map</span></button>
+          <div class="export-wrap">
+            <button class="btn btn-primary" id="btn-export" disabled><svg><use href="#i-download"/></svg><span>导出报告</span><svg class="chev"><use href="#i-chevron"/></svg></button>
+            <div class="export-menu" id="export-menu" hidden>
+              <button data-export="md"><span class="menu-icon md">MD</span><span><strong>Markdown 分析报告</strong><small>可读摘要、排行与 Overlay 结论</small></span></button>
+              <button data-export="json"><span class="menu-icon json">{ }</span><span><strong>JSON 结构数据</strong><small>完整解析结果，便于二次开发</small></span></button>
+              <button data-export="csv"><span class="menu-icon csv">CSV</span><span><strong>段地址表</strong><small>已分配与已移除段，可在 Excel 打开</small></span></button>
+            </div>
+          </div>
+        </div>
+      </header>
+      <main id="view" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <input type="file" id="file-input" accept=".map,.txt,application/octet-stream,text/plain" hidden>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="detail-drawer" id="detail-drawer" aria-label="详情" aria-hidden="true">
+    <button class="drawer-close" id="drawer-close" aria-label="关闭详情"><svg><use href="#i-close"/></svg></button>
+    <div id="drawer-content"></div>
+  </aside>
+
+  <div class="drop-veil" id="drop-veil" hidden>
+    <div class="drop-box"><svg><use href="#i-upload"/></svg><strong>释放以解析 LX51 map</strong><span>文件不会离开这台电脑</span></div>
+  </div>
+  <div class="toast-region" id="toast-region" aria-live="polite"></div>
+
+  <script src="assets/parser.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
